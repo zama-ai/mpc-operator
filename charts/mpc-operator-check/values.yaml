@@ -128,8 +128,8 @@ ethWallet:
     # repository: ghcr.io/foundry-rs/foundry
     # tag: latest
     # Private secure image
-    repository: hub.zama.org/zama-protocol/zama-ai/security-hub/infra/eth-foundry
-    tag: v0.4.0
+    repository: hub.zama.org/zama-protocol/infra/eth-foundry
+    tag: "v1.10.1@sha256:854be11b370dcaea83a1d5ac2bade080a89fdfcad4655421f713e8be28cb6938"
   script: |
     echo "Check KMS Connector wallet"
     echo "KMS-Connector Address:$(cast wallet address --aws)"
