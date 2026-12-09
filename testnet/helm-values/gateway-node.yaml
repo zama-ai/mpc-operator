@@ -2,7 +2,7 @@ fullnameOverride: "gateway-node"
 
 image:
   repository: offchainlabs/nitro-node
-  tag: v3.10.0-b1cf6db
+  tag: v3.12.4-960ca0a
 
 # https://docs.arbitrum.io/run-arbitrum-node/run-full-node
 customArgs:
@@ -62,7 +62,6 @@ configmap:
       name: conduit-orbit-deployer
       info-json: '[{"parent-chain-is-arbitrum": true, "chain-id":10901,"parent-chain-id":421614,"chain-name":"conduit-orbit-deployer","chain-config":{"chainId":10901,"homesteadBlock":0,"daoForkBlock":null,"daoForkSupport":true,"eip150Block":0,"eip150Hash":"0x0000000000000000000000000000000000000000000000000000000000000000","eip155Block":0,"eip158Block":0,"byzantiumBlock":0,"constantinopleBlock":0,"petersburgBlock":0,"istanbulBlock":0,"muirGlacierBlock":0,"berlinBlock":0,"londonBlock":0,"clique":{"period":0,"epoch":0},"arbitrum":{"EnableArbOS":true,"AllowDebugPrecompiles":false,"DataAvailabilityCommittee":true,"InitialArbOSVersion":40,"InitialChainOwner":"0x20f9028611a93Aa9e7c33b5E54E0213AF0B29f52","GenesisBlockNum":0}},"rollup":{"bridge":"0x80Fe84709e141F58FA971B2F3Fe04Fe905f35c60","inbox":"0x41Ba31333ADDf810233aDb40b0C58b18320Ca592","sequencer-inbox":"0x4f96104A72d7282daDF7B2d3Bff44E5dBa400FF4","rollup":"0x80b744bbc9F37073459048FDAA32c9D63f2406D2","validator-wallet-creator":"0xdb54B7Eb16aF05Af999DA00100BeBAFf2D8350dD","deployed-at":200763820,"stake-token":"0x980B62Da83eFf3D4576C647993b0c1D7faf17c73"}}]'
     execution:
-      caching: archive
       # Overridden by env var for authenticated RPC, see extraEnv section
       #forwarding-target: "https://rpc-zama-testnet-0.t.conduit.xyz"
       parent-chain-reader:
@@ -71,12 +70,13 @@ configmap:
       forwarder:
         update-interval: 100ms
     node:
-      data-availability:
-        enable: true
-        rest-aggregator:
+      da:
+        anytrust:
           enable: true
-          urls:
-            - "https://das-zama-testnet-0.t.conduit.xyz"
+          rest-aggregator:
+            enable: true
+            urls:
+              - "https://das-zama-testnet-0.t.conduit.xyz"
       # Required to pull unfinalized blocks from the sequencer
       feed:
         input:
