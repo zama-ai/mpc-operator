@@ -28,7 +28,7 @@ releases:
   - name: gateway-node
     namespace: kms-decentralized
     chart: arbitrum/nitro
-    version: 0.7.11
+    version: 0.8.27
     values:
       - helm-values/gateway-node.yaml
   - name: kms-connector
