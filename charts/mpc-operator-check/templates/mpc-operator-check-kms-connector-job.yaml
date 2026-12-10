@@ -95,6 +95,43 @@ spec:
               kubectl logs -l app=kms-connector-gw-listener --prefix
               kubectl logs -l app=kms-connector-kms-worker --prefix
               kubectl logs -l app=kms-connector-tx-sender --prefix
+        {{- if .Values.kubectl.enabled }}
+        - name: kms-connector-probes-check
+          image: {{ .Values.kubectl.image.repository }}:{{ .Values.kubectl.image.tag }}
+          imagePullPolicy: Always
+          command:
+            - /bin/sh
+            - -c
+            - |
+              echo "=================================================="
+              echo "Check kms-connector probes"
+              # /healthz checks the DB and the RPC nodes (and KMS Core for kms-worker), each with a 3 s timeout (healthcheck_timeout).
+              # A liveness probe on /healthz restarts healthy pods whenever an RPC node is slow; use /liveness instead.
+              failed=0
+              deployments=$(kubectl get deployments -l 'app in (kms-connector-gw-listener,kms-connector-kms-worker,kms-connector-tx-sender)' -o name)
+              if [ -z "$deployments" ]; then
+                echo "Error: no kms-connector gw-listener, kms-worker or tx-sender deployment found"
+                failed=1
+              fi
+              for deployment in $deployments; do
+                for entry in $(kubectl get "$deployment" -o jsonpath='{range .spec.template.spec.containers[*]}{.name},{.livenessProbe.httpGet.path},{.readinessProbe.timeoutSeconds}{"\n"}{end}'); do
+                  container=${entry%%,*}
+                  rest=${entry#*,}
+                  liveness_path=${rest%%,*}
+                  readiness_timeout=${rest#*,}
+                  echo "${deployment#*/}/${container}: liveness path=${liveness_path:-none}, readiness timeoutSeconds=${readiness_timeout:-none}"
+                  if [ "$liveness_path" = "/healthz" ]; then
+                    echo "Error: ${deployment#*/} liveness probe uses /healthz, set its path to /liveness"
+                    failed=1
+                  fi
+                  if [ -n "$readiness_timeout" ] && [ "$readiness_timeout" -le 3 ]; then
+                    echo "Error: ${deployment#*/} readiness probe timeoutSeconds is ${readiness_timeout}, set it above the 3 s healthcheck_timeout"
+                    failed=1
+                  fi
+                done
+              done
+              exit $failed
+        {{- end }}
 
       restartPolicy: Never
       {{- with .Values.nodeSelector }}
